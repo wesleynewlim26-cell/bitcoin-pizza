@@ -1,0 +1,43 @@
+# Render Bitcoin Pizza MP4
+# Trigger: push ke main atau manual dispatch
+name: Render Bitcoin Pizza MP4
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/render.yml'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: app/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ./app
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium --with-deps
+        working-directory: ./app
+      - name: Render frames
+        run: node render.mjs frames "0-1106" 1 0.96
+        working-directory: ./app
+        env:
+          DISPLAY: ":99"
+      - name: Encode MP4
+        run: bash finish.sh "Bitcoin Pizza"
+        working-directory: ./app
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitcoin-pizza-mp4
+          path: app/out/bitcoin-pizza.mp4
+          retention-days: 30
