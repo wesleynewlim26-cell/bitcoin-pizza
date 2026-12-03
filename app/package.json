@@ -1,0 +1,11 @@
+{
+  "name": "bitcoin-pizza",
+  "private": true,
+  "scripts": {
+    "render": "node render.mjs frames \"0-1106\" 1 0.96",
+    "finish": "bash finish.sh \"Bitcoin Pizza\""
+  },
+  "devDependencies": {
+    "playwright": "^1.40.0"
+  }
+}
